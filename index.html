@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sky of Dreams 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:linear-gradient(#050b1c,#0d2038 60%,#3a2418);color:#fdf3df;font:16px/1.6 Nunito,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:640px;margin:auto;padding:48px 18px}
+h1,h2{font-family:Fraunces,serif;line-height:1.2;margin-bottom:16px}
+section{display:none}section.on{display:block}
+button{margin-top:24px;padding:14px 30px;border:0;border-radius:40px;background:#ffb347;color:#2a1600;font:700 1rem Nunito,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+input{width:100%;font:inherit;text-align:center;border:0;background:transparent;color:#3a1d00}
+#name{background:#fdf3df;border-radius:12px;padding:12px;margin:8px 0 28px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px}
+.lantern{height:170px;padding:30px 10px;border-radius:45% 45% 22% 22%/30% 30% 12% 12%;background:radial-gradient(circle at 50% 100%,#fff3b0,#ffa733 45%,#d9631e);box-shadow:0 0 28px #ff9b2f88;color:#3a1d00;display:flex;flex-direction:column;justify-content:center}
+.lantern input{border-bottom:1px dashed #3a1d00;font-size:.9rem}
+.note{margin-top:20px;font-size:.95rem;color:#ffd99a}
+@keyframes fly{to{transform:translateY(-130vh) scale(.35)}}
+.big{font:600 3rem Fraunces,serif;margin-top:20px}
+h1{font:400 clamp(3rem,13vw,5rem)/1.15 "Great Vibes",cursive;color:#ffd58a;text-shadow:0 0 28px #ff9c3a99}
+h2{font-size:clamp(1.6rem,6vw,2.2rem);color:#ffe3b0}
+button{box-shadow:0 0 30px #ff9c3aaa;transition:transform .2s}button:hover{transform:scale(1.05)}
+.lantern{position:relative;animation:float 5s ease-in-out infinite alternate}
+.lantern:nth-child(even){animation-delay:-2.5s}
+.lantern::after{content:"";position:absolute;bottom:-5px;left:32%;right:32%;height:9px;border-radius:50%;background:#fff6c8;box-shadow:0 0 18px 8px #ffb02e}
+@keyframes float{to{transform:translateY(-8px)}}
+.lantern.fly{position:fixed;bottom:-120px;width:60px;height:80px;margin:0;padding:22px 5px;font-size:9px;overflow:hidden;pointer-events:none;animation:fly 7s ease-in forwards}
+.hp{position:absolute;left:-9999px}
+@media(prefers-reduced-motion:reduce){.lantern{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<main>
+<section id="s1" class="on">
+  <h1>Happy New Year to my lovers 🤍</h1>
+  <p>Sugar wishes you all the best year and the best life in the world.</p>
+  <p>Welcome to 2027. Write your 12 wishes and let them fly.</p>
+  <button onclick="show('s2')">Make my wishes</button>
+</section>
+
+<section id="s2">
+  <h2>12 wishes, one for each month</h2>
+  <input id="name" placeholder="Your name" maxlength="40" aria-label="Your name">
+  <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div id="grid"></div>
+  <p class="note" id="err" role="alert"></p>
+  <button id="go" onclick="launch()">Release to Sky 🏮</button>
+</section>
+
+<section id="s3">
+  <h2>Close your eyes…</h2>
+  <p>Think of your wishes. Open them when the count ends.</p>
+  <p class="big" id="count"></p>
+</section>
+
+<section id="s4">
+  <h1>Your lanterns are in the sky 🏮</h1>
+  <p>May 2027 bring them back to you, one by one.<br>With love, Sugar.</p>
+  <button onclick="location.reload()">Write new wishes</button>
+</section>
+</main>
+<script>
+const EMAIL = "noblessesugar1@gmail.com";
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); scrollTo(0,0); };
+
+for (let i = 1; i <= 12; i++)
+  $("grid").insertAdjacentHTML("beforeend", `<label class="lantern"><b>${i}</b><input class="w" maxlength="120" placeholder="My wish" aria-label="Wish ${i}"></label>`);
+
+document.querySelectorAll(".w").forEach(input => {
+  input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+  input.addEventListener("change", () => {
+    if (!input.value.trim() || input.dataset.flown) return;
+    input.dataset.flown = 1;
+    const box = input.closest(".lantern"), r = box.getBoundingClientRect();
+    const d = document.createElement("div");
+    d.className = "lantern fly";
+    d.textContent = input.value;
+    Object.assign(d.style, { left: r.left + "px", top: r.top + "px", bottom: "auto",
+      width: r.width + "px", height: r.height + "px", pointerEvents: "none", overflow: "hidden" });
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 7000);
+    box.style.opacity = ".55";
+    $("err").textContent = "When you finish, press “Release to Sky” so your wishes fly.";
+  });
+});
+
+async function launch(){
+  const name = $("name").value.trim();
+  const wishes = [...document.querySelectorAll(".w")].map(i => i.value.trim());
+  if (!name || !wishes.some(Boolean)) { $("err").textContent = "Write your name and at least one wish."; return; }
+  if ($("hp").value) return;
+  $("err").textContent = "Sending…"; $("go").disabled = true;
+  const data = { _subject: "New wishes from " + name, _template: "table", name, date: new Date().toLocaleString() };
+  wishes.forEach((w, i) => data["wish " + (i + 1)] = w || "-");
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/" + EMAIL, {
+      method: "POST", headers: {"Content-Type":"application/json", Accept:"application/json"}, body: JSON.stringify(data) });
+    const j = await r.json();
+    if (!r.ok || String(j.success) !== "true") throw 0;
+  } catch {
+    $("err").textContent = "The wind is calm. Check your connection and try again 🏮";
+    $("go").disabled = false; return;
+  }
+  show("s3");
+  let n = 5; $("count").textContent = n;
+  const t = setInterval(() => {
+    if (--n) { $("count").textContent = n; return; }
+    clearInterval(t); show("s4");
+    for (let i = 0; i < 12; i++) {
+      const d = document.createElement("div");
+      d.className = "lantern fly";
+      d.textContent = wishes[i];
+      d.style.left = (i * 8 + Math.random() * 4) + "%";
+      d.style.animationDelay = Math.random() * 2 + "s";
+      document.body.appendChild(d);
+    }
+  }, 1000);
+}
+
+const c = $("stars"), x = c.getContext("2d");
+const P = Array.from({length:170},(_,i)=>({x:Math.random(),y:Math.random(),l:i<28,s:6+Math.random()*9}));
+const G = document.createElement("canvas"); G.width = G.height = 64;
+const g = G.getContext("2d"), h = g.createRadialGradient(32,32,4,32,32,32);
+h.addColorStop(0,"#ffd27a"); h.addColorStop(.35,"#ff9a3c"); h.addColorStop(1,"transparent");
+g.fillStyle = h; g.fillRect(0,0,64,64);
+function sky(t){
+  if (c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+  x.clearRect(0,0,c.width,c.height);
+  for (const p of P){
+    const px=p.x*c.width;
+    if (p.l){
+      const py=((p.y-t*p.s/900000)%1+1)%1*c.height;
+      x.globalAlpha=.7; x.drawImage(G,px,py,p.s*2.6,p.s*3);
+    } else {
+      x.fillStyle="#fff";x.globalAlpha=.25+.6*Math.abs(Math.sin(t/1100+p.x*20));
+      x.fillRect(px,p.y*c.height,2,2);
+    }
+  }
+  requestAnimationFrame(sky);
+}
+requestAnimationFrame(sky);
+</script>
+</body>
+</html>
